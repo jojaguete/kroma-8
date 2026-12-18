@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#10132e" />
+  <meta name="theme-color" content="#0f122b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kroma 8" />
-  <meta name="description" content="Kroma 8 - Puzle 8x8 de cristal y neón con celdas de escarcha, bloques núcleo, fiebre lumínica y reliquias de luz." />
+  <meta name="description" content="Kroma 8 v4 - Puzle 8x8 con 400+ niveles, ciclos cósmicos, reliquias con poder, escarcha de cristal y minijuego de sombreros." />
   <title>Kroma 8</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
@@ -16,14 +16,16 @@
 </head>
 <body>
   <div id="app">
-    <!-- DASHBOARD / PANTALLA DE INICIO -->
+    <!-- DASHBOARD -->
     <section id="view-dashboard" class="view active">
+      <canvas id="dash-bg-canvas" class="dash-bg-canvas"></canvas>
+
       <header class="dash-header">
         <div class="brand">
           <img src="assets/icon.svg" alt="Kroma 8" class="brand-logo-img" />
           <div>
             <h1>Kroma 8</h1>
-            <p class="subtitle">Enciende cada reliquia</p>
+            <p class="subtitle" id="dash-cycle-subtitle">Ciclo I · El Faro de Kroma</p>
           </div>
         </div>
         <div class="hud-actions">
@@ -35,16 +37,17 @@
 
       <div class="dash-hero card-glass">
         <div class="hero-top">
-          <span class="zone-tag" id="dash-zone-tag">ZONA 1</span>
+          <span class="zone-tag" id="dash-zone-tag">ZONA 1 · NIVEL 1</span>
           <span class="record-pill" id="dash-record-label">🏆 0 pts</span>
         </div>
         <h2 id="dash-zone-name">Farol de Aurora</h2>
-        <button id="btn-play" class="primary-btn big-btn glow-btn">▶ Jugar</button>
+        <p class="muted tiny" id="dash-level-goal">Meta: 4 líneas · ❄️ 1 escarcha</p>
+        <button id="btn-play" class="primary-btn big-btn glow-btn">▶ Jugar Nivel 1</button>
       </div>
 
       <div class="dash-card card-glass">
         <div class="card-head">
-          <h3>Galería de Reliquias</h3>
+          <h3>Reliquias Activas</h3>
           <span class="badge-pill" id="relics-count">0 / 5</span>
         </div>
         <div id="relics-strip" class="relics-strip"></div>
@@ -52,21 +55,20 @@
 
       <div class="dash-card card-glass">
         <div class="card-head">
-          <h3>Desafío Semanal</h3>
-          <span class="badge-pill" id="event-status">0 / 10</span>
+          <h3>Progreso de Zona</h3>
+          <span class="badge-pill" id="dash-zone-progress">0 / 50</span>
         </div>
         <div class="progress-track">
-          <div id="event-progress-fill" class="progress-fill"></div>
+          <div id="dash-zone-fill" class="progress-fill"></div>
         </div>
-        <p class="muted small">Completa 10 zonas para ganar <strong>+500 ✦</strong></p>
-        <button id="btn-claim-event" class="secondary-btn hidden">Reclamar +500 ✦</button>
+        <p class="muted tiny" id="dash-next-relic">Próxima reliquia en el nivel 10</p>
       </div>
 
       <div class="dash-grid">
         <button id="btn-open-zones" class="nav-card card-glass">
-          <span class="nav-icon">🗺️</span>
-          <strong>Zonas</strong>
-          <span class="muted small" id="dash-unlocked-count">1 abierta</span>
+          <span class="nav-icon">🌌</span>
+          <strong>Universo</strong>
+          <span class="muted small" id="dash-unlocked-count">Nivel 1</span>
         </button>
         <button id="btn-open-shop" class="nav-card card-glass">
           <span class="nav-icon">🛍️</span>
@@ -76,17 +78,17 @@
       </div>
     </section>
 
-    <!-- VISTA DE MAPA DE ZONAS -->
+    <!-- MAPA DE ZONAS -->
     <section id="view-zones" class="view">
       <header class="sub-header">
         <button class="icon-btn" data-back="dashboard">←</button>
-        <h2>Mapa de Zonas</h2>
+        <h2>Constelaciones</h2>
         <div class="coins-pill">✦ <span id="zones-coins">100</span></div>
       </header>
       <div id="zones-list" class="zones-list"></div>
     </section>
 
-    <!-- VISTA DE MINI-TIENDA -->
+    <!-- MINI-TIENDA -->
     <section id="view-shop" class="view">
       <header class="sub-header">
         <button class="icon-btn" data-back="dashboard">←</button>
@@ -98,30 +100,30 @@
         <div class="shop-item card-glass">
           <div>
             <strong>🔄 Cambiar piezas</strong>
-            <p class="muted small">Tienes: <span id="shop-rerolls">1</span></p>
+            <p class="muted small">Sustituye las 3 piezas · Tienes: <span id="shop-rerolls">1</span></p>
           </div>
-          <button id="buy-reroll" class="primary-btn small-btn">40 ✦</button>
+          <button id="buy-reroll" class="primary-btn small-btn">120 ✦</button>
         </div>
 
         <div class="shop-item card-glass">
           <div>
             <strong>💣 Bomba 3×3</strong>
-            <p class="muted small">Tienes: <span id="shop-bombs">1</span></p>
+            <p class="muted small">Explota 3×3 casillas · Tienes: <span id="shop-bombs">1</span></p>
           </div>
-          <button id="buy-bomb" class="primary-btn small-btn">60 ✦</button>
+          <button id="buy-bomb" class="primary-btn small-btn">180 ✦</button>
         </div>
 
         <div class="shop-item card-glass highlight-card">
           <div>
             <strong>🎬 Monedas gratis</strong>
-            <p class="muted small">+30 ✦ · Hoy: <span id="shop-ads-left">5/5</span></p>
+            <p class="muted small">+35 ✦ · Hoy: <span id="shop-ads-left">5/5</span></p>
           </div>
           <button id="btn-shop-ad" class="secondary-btn small-btn">Ver anuncio</button>
         </div>
       </div>
     </section>
 
-    <!-- VISTA DE JUEGO -->
+    <!-- JUEGO -->
     <section id="view-game" class="view">
       <header class="hud">
         <button id="btn-home" class="icon-btn" aria-label="Inicio">⌂</button>
@@ -132,8 +134,8 @@
           </div>
           <div class="divider"></div>
           <div class="score-box">
-            <span class="label">RÉCORD</span>
-            <span id="best" class="value accent">0</span>
+            <span class="label">NIVEL</span>
+            <span id="hud-level" class="value accent">1</span>
           </div>
         </div>
         <div class="hud-actions">
@@ -156,7 +158,7 @@
               <div id="progress-fill" class="progress-fill"></div>
             </div>
             <div class="fever-row">
-              <span id="zone-lines" class="muted tiny">0/6</span>
+              <span id="zone-lines" class="muted tiny">0/4</span>
               <div class="fever-track">
                 <div id="fever-fill" class="fever-fill"></div>
               </div>
@@ -186,13 +188,54 @@
     </section>
   </div>
 
-  <!-- MODAL ZONA COMPLETADA -->
-  <div id="modal-zone" class="modal hidden">
+  <!-- MODAL 3 SOMBREROS (RECOMPENSA ENTRE FASES) -->
+  <div id="modal-hats" class="modal hidden">
     <div class="modal-card">
-      <div class="zone-tag">RELIQUIA ENCENDIDA</div>
-      <h2 id="modal-zone-title">¡Zona iluminada!</h2>
-      <p id="modal-zone-reward" class="accent">+50 ✦ monedas</p>
-      <button id="btn-next-zone" class="primary-btn">Siguiente zona</button>
+      <div class="zone-tag">¡NIVEL SUPERADO!</div>
+      <h2 id="modal-hats-title">Elige un sombrero</h2>
+      <p id="modal-hats-sub" class="muted small">Llévate tu premio para el siguiente nivel</p>
+      <div id="hats-grid" class="hats-grid">
+        <button class="hat-btn" data-hat="0"><span class="hat-icon">🎩</span><span class="hat-prize">?</span></button>
+        <button class="hat-btn" data-hat="1"><span class="hat-icon">🎩</span><span class="hat-prize">?</span></button>
+        <button class="hat-btn" data-hat="2"><span class="hat-icon">🎩</span><span class="hat-prize">?</span></button>
+      </div>
+      <p id="hats-result" class="accent small hidden"></p>
+      <button id="btn-hats-ad" class="secondary-btn hidden">🎬 Abrir otro sombrero</button>
+      <button id="btn-hats-continue" class="primary-btn hidden">Continuar al Dashboard</button>
+    </div>
+  </div>
+
+  <!-- MODAL CEREMONIA DE RELIQUIA -->
+  <div id="modal-relic" class="modal hidden">
+    <div class="modal-card relic-card">
+      <div class="relic-rays"></div>
+      <div class="zone-tag">RELIQUIA DESBLOQUEADA</div>
+      <div id="modal-relic-icon" class="relic-big-icon">🏮</div>
+      <h2 id="modal-relic-name">Farol de Aurora</h2>
+      <p id="modal-relic-perk" class="accent small">+15% monedas al completar niveles</p>
+      <button id="btn-relic-ok" class="primary-btn">¡Genial!</button>
+    </div>
+  </div>
+
+  <!-- MODAL TUTORIAL VISUAL (ESCARCHA / NÚCLEO / FIEBRE) -->
+  <div id="modal-tutorial" class="modal hidden">
+    <div class="modal-card">
+      <div class="zone-tag">NUEVA MECÁNICA</div>
+      <h2 id="tut-title">❄️ Celdas de Escarcha</h2>
+      <canvas id="tut-canvas" width="220" height="72" class="tut-canvas"></canvas>
+      <p id="tut-desc" class="muted small">Completa una fila o columna que pase por encima del hielo (o usa una Bomba 3×3) para romperlo.</p>
+      <button id="btn-tut-ok" class="primary-btn">¡Entendido!</button>
+    </div>
+  </div>
+
+  <!-- MODAL CINEMÁTICA SALTO DE CICLO -->
+  <div id="modal-cycle" class="modal hidden">
+    <div class="modal-card cycle-card">
+      <canvas id="cycle-canvas" width="260" height="160" class="cycle-canvas"></canvas>
+      <div class="zone-tag">EL FARO SE ENCIENDE</div>
+      <h2 id="modal-cycle-title">¡Ciclo II Desbloqueado!</h2>
+      <p class="muted small">Has conquistado las 5 constelaciones. Las monedas valen ahora <strong>×1.5</strong>.</p>
+      <button id="btn-cycle-ok" class="primary-btn glow-btn">Entrar al nuevo universo</button>
     </div>
   </div>
 
@@ -203,7 +246,7 @@
       <h2>Usa un potenciador</h2>
       <p class="muted small">Ninguna pieza cabe ahora mismo, pero aún tienes potenciadores disponibles.</p>
       <button id="btn-stuck-use" class="primary-btn">Volver y usar potenciador</button>
-      <button id="btn-stuck-end" class="secondary-btn">Finalizar partida</button>
+      <button id="btn-stuck-end" class="secondary-btn">Finalizar intento</button>
     </div>
   </div>
 
@@ -211,17 +254,17 @@
   <div id="modal-gameover" class="modal hidden">
     <div class="modal-card">
       <div class="zone-tag" style="color: var(--danger);">SIN MOVIMIENTOS</div>
-      <h2>Fin de la partida</h2>
+      <h2>Fin del intento</h2>
       <p id="gameover-summary">Puntuación: 0</p>
-      <p id="revive-info" class="muted small">Segundas oportunidades restantes: 2/2</p>
+      <p id="revive-info" class="muted small">Segundas oportunidades: 2/2</p>
 
-      <button id="btn-revive-coins" class="primary-btn">Limpiar 3×3 central (50 ✦)</button>
+      <button id="btn-revive-coins" class="primary-btn">Limpiar 3×3 central (150 ✦)</button>
       <button id="btn-revive-ad" class="secondary-btn">🎬 Ver anuncio (limpiar 3×3)</button>
-      <button id="btn-restart" class="secondary-btn" style="opacity: 0.85;">Nueva partida</button>
+      <button id="btn-restart" class="secondary-btn" style="opacity: 0.85;">Reintentar nivel</button>
+      <button id="btn-go-home" class="secondary-btn" style="opacity: 0.7;">Volver al Dashboard</button>
     </div>
   </div>
 
-  <!-- Pieza flotante al arrastrar (evita que el dedo tape la pieza) -->
   <canvas id="drag-ghost" class="drag-ghost hidden"></canvas>
 
   <script type="module" src="js/main.js"></script>

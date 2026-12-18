@@ -1,5 +1,5 @@
-const KEY = 'kroma8_secure_v2';
-const SALT = 'K8_2026_CLIENT_SIGN_v2';
+const KEY = 'kroma8_secure_v4';
+const SALT = 'K8_2026_CLIENT_SIGN_v4';
 
 function computeHash(str) {
   let h = 2166136261;
@@ -17,18 +17,13 @@ export const SecureStorage = {
       const raw = localStorage.getItem(KEY);
       if (!raw) return { ...defaults };
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.payload !== 'string' || !parsed.sig) {
-        return { ...defaults };
-      }
-      if (computeHash(parsed.payload) !== parsed.sig) {
-        return { ...defaults };
-      }
+      if (!parsed || typeof parsed.payload !== 'string' || !parsed.sig) return { ...defaults };
+      if (computeHash(parsed.payload) !== parsed.sig) return { ...defaults };
       return { ...defaults, ...JSON.parse(parsed.payload) };
     } catch {
       return { ...defaults };
     }
   },
-
   save(data) {
     const payload = JSON.stringify(data);
     const sig = computeHash(payload);

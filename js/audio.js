@@ -26,7 +26,6 @@ export const AudioEngine = {
     osc.start();
     osc.stop(ctx.currentTime + duration);
   },
-
   startMusic(getMuted) {
     if (musicTimer) return;
     const tick = () => {
@@ -40,7 +39,6 @@ export const AudioEngine = {
     };
     tick();
   },
-
   setTension(isTense) { tensionMode = Boolean(isTense); },
   place(muted) { this.playTone(320, 0.06, 'triangle', muted, 0.11); },
   clear(combo, muted) { this.playTone(420 + combo * 90, 0.22, 'sine', muted, 0.13); },

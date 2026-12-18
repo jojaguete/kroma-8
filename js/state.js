@@ -4,10 +4,9 @@ import { BackendAdapter } from './backend_adapter.js';
 const DEFAULT_PROFILE = {
   best: 0,
   coins: ECONOMY.START_COINS,
-  unlockedZones: 1,
+  currentLevel: 1,
   completedRelics: [],
-  weeklyZonesCompleted: 0,
-  weeklyEventClaimed: false,
+  tutorials: { frost: false, core: false, fever: false },
   adsDate: '',
   adsUsedToday: 0,
 };
@@ -19,18 +18,18 @@ export const State = {
   score: 0,
   best: 0,
   coins: ECONOMY.START_COINS,
-  unlockedZones: 1,
+  currentLevel: 1,
   completedRelics: [],
-  weeklyZonesCompleted: 0,
-  weeklyEventClaimed: false,
+  tutorials: { frost: false, core: false, fever: false },
   adsDate: '',
   adsUsedToday: 0,
 
-  zoneIndex: 0,
+  activeLevel: 1,
   zoneLines: 0,
   combo: 0,
   fever: 0,
   feverReady: false,
+  shieldUsed: false,
   rerolls: ECONOMY.START_REROLLS,
   bombs: ECONOMY.START_BOMBS,
   revivesUsed: 0,
@@ -40,6 +39,7 @@ export const State = {
   init() {
     const profile = BackendAdapter.loadProfile(DEFAULT_PROFILE);
     Object.assign(this, profile);
+    if (!this.tutorials) this.tutorials = { frost: false, core: false, fever: false };
     this.grid = this.emptyGrid(null);
     this.frost = this.emptyGrid(false);
   },
@@ -48,30 +48,34 @@ export const State = {
     return Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(fillVal));
   },
 
+  hasRelic(relicId) {
+    return this.completedRelics.includes(relicId);
+  },
+
   save() {
     if (this.score > this.best) this.best = this.score;
     BackendAdapter.saveProfile({
       best: this.best,
       coins: this.coins,
-      unlockedZones: this.unlockedZones,
+      currentLevel: this.currentLevel,
       completedRelics: this.completedRelics,
-      weeklyZonesCompleted: this.weeklyZonesCompleted,
-      weeklyEventClaimed: this.weeklyEventClaimed,
+      tutorials: this.tutorials,
       adsDate: this.adsDate,
       adsUsedToday: this.adsUsedToday,
     });
   },
 
-  resetRun(startZoneIndex = 0) {
+  resetRun(levelNum) {
     this.grid = this.emptyGrid(null);
     this.frost = this.emptyGrid(false);
     this.score = 0;
-    this.zoneIndex = startZoneIndex;
+    this.activeLevel = levelNum;
     this.zoneLines = 0;
     this.combo = 0;
     this.fever = 0;
     this.feverReady = false;
-    this.rerolls = ECONOMY.START_REROLLS;
+    this.shieldUsed = false;
+    this.rerolls = ECONOMY.START_REROLLS + (this.hasRelic('eclipse') ? 1 : 0);
     this.bombs = ECONOMY.START_BOMBS;
     this.revivesUsed = 0;
     this.bombMode = false;

@@ -5,7 +5,8 @@ export const Engine = {
   randomPiece() {
     const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
     const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-    const isCore = Math.random() < MECHANICS.CORE_PIECE_CHANCE;
+    const chance = MECHANICS.CORE_PIECE_CHANCE + (State.hasRelic('star') ? 0.10 : 0);
+    const isCore = Math.random() < chance;
     return { shape, color, isCore };
   },
 
@@ -17,7 +18,7 @@ export const Engine = {
     State.frost = State.emptyGrid(false);
     let placed = 0;
     let tries = 0;
-    while (placed < count && tries < 60) {
+    while (placed < count && tries < 80) {
       tries++;
       const r = Math.floor(Math.random() * GRID_SIZE);
       const c = Math.floor(Math.random() * GRID_SIZE);
@@ -73,17 +74,14 @@ export const Engine = {
   clearFullLines() {
     const fullRows = [];
     const fullCols = [];
-
     for (let r = 0; r < GRID_SIZE; r++) {
       if (State.grid[r].every(Boolean)) fullRows.push(r);
     }
     for (let c = 0; c < GRID_SIZE; c++) {
       if (State.grid.every((row) => Boolean(row[c]))) fullCols.push(c);
     }
-
     const clearedCoords = [];
     let frostBroken = 0;
-
     const clearCell = (r, c) => {
       if (State.grid[r][c]) {
         clearedCoords.push({ r, c, color: State.grid[r][c] });
@@ -94,10 +92,8 @@ export const Engine = {
         frostBroken++;
       }
     };
-
     fullRows.forEach((r) => { for (let c = 0; c < GRID_SIZE; c++) clearCell(r, c); });
     fullCols.forEach((c) => { for (let r = 0; r < GRID_SIZE; r++) clearCell(r, c); });
-
     return { count: fullRows.length + fullCols.length, clearedCoords, frostBroken };
   },
 
@@ -110,9 +106,7 @@ export const Engine = {
             cleared.push({ r, c, color: State.grid[r][c] });
             State.grid[r][c] = null;
           }
-          if (State.frost[r][c]) {
-            State.frost[r][c] = false;
-          }
+          if (State.frost[r][c]) State.frost[r][c] = false;
         }
       }
     }
@@ -124,15 +118,9 @@ export const Engine = {
     const c = Math.floor(Math.random() * GRID_SIZE);
     const cleared = [];
     for (let i = 0; i < GRID_SIZE; i++) {
-      if (State.grid[r][i]) {
-        cleared.push({ r, c: i, color: '#fbbf24' });
-        State.grid[r][i] = null;
-      }
+      if (State.grid[r][i]) { cleared.push({ r, c: i, color: '#fbbf24' }); State.grid[r][i] = null; }
       if (State.frost[r][i]) State.frost[r][i] = false;
-      if (State.grid[i][c]) {
-        cleared.push({ r: i, c, color: '#fbbf24' });
-        State.grid[i][c] = null;
-      }
+      if (State.grid[i][c]) { cleared.push({ r: i, c, color: '#fbbf24' }); State.grid[i][c] = null; }
       if (State.frost[i][c]) State.frost[i][c] = false;
     }
     return cleared;
