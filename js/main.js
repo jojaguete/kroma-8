@@ -26,6 +26,8 @@ const renderer = new Renderer(boardCanvas, sceneCanvas, dashBgCanvas);
 
 let draggingIndex = null;
 let dragSlotEl = null;
+const DRAG_OFFSET_Y = -64;
+
 let hatPrizes = [];
 let hatsOpened = 0;
 let pendingRelic = null;
@@ -224,7 +226,7 @@ function updateGameUI() {
 }
 
 function drawGhostPiece(piece) {
-  const cell = Math.max(20, Math.floor(renderer.cellSize * 0.78));
+  const cell = Math.floor(renderer.cellSize);
   dragGhost.width = piece.shape[0].length * cell + 4;
   dragGhost.height = piece.shape.length * cell + 4;
   const gctx = dragGhost.getContext('2d');
@@ -235,7 +237,7 @@ function drawGhostPiece(piece) {
       if (!v) return;
       gctx.fillStyle = colColor;
       gctx.beginPath();
-      gctx.roundRect(c * cell + 2, r * cell + 2, cell - 3, cell - 3, 6);
+      gctx.roundRect(c * cell + 2, r * cell + 2, cell - 4, cell - 4, 7);
       gctx.fill();
     });
   });
@@ -274,7 +276,7 @@ function renderTray() {
         slot.classList.add('dragging');
         drawGhostPiece(piece);
         dragGhost.style.left = `${e.clientX}px`;
-        dragGhost.style.top = `${e.clientY}px`;
+        dragGhost.style.top = `${e.clientY + DRAG_OFFSET_Y}px`;
         dragGhost.classList.remove('hidden');
       });
     }
@@ -293,12 +295,19 @@ function clearDrag() {
   dragGhost.classList.add('hidden');
 }
 
-function getGridPos(clientX, clientY) {
+function getGridPos(clientX, clientY, piece = null) {
   const rect = boardCanvas.getBoundingClientRect();
-  const offsetY = -28;
-  const col = Math.floor((clientX - rect.left) / (rect.width / GRID_SIZE));
-  const row = Math.floor((clientY + offsetY - rect.top) / (rect.height / GRID_SIZE));
-  return { row, col };
+  const cellW = rect.width / GRID_SIZE;
+  const cellH = rect.height / GRID_SIZE;
+  const centerCol = (clientX - rect.left) / cellW;
+  const centerRow = (clientY + DRAG_OFFSET_Y - rect.top) / cellH;
+  if (piece) {
+    return {
+      col: Math.round(centerCol - piece.shape[0].length / 2),
+      row: Math.round(centerRow - piece.shape.length / 2),
+    };
+  }
+  return { row: Math.floor(centerRow), col: Math.floor(centerCol) };
 }
 
 function openHatsModal(info) {
@@ -431,9 +440,9 @@ function applyRevive() {
 window.addEventListener('pointermove', (e) => {
   if (draggingIndex === null) return;
   dragGhost.style.left = `${e.clientX}px`;
-  dragGhost.style.top = `${e.clientY}px`;
+  dragGhost.style.top = `${e.clientY + DRAG_OFFSET_Y}px`;
   const piece = State.tray[draggingIndex];
-  const { row, col } = getGridPos(e.clientX, e.clientY);
+  const { row, col } = getGridPos(e.clientX, e.clientY, piece);
   renderer.hover = { piece, row, col, valid: Engine.canPlace(piece, row, col) };
 }, { passive: true });
 
@@ -442,7 +451,7 @@ window.addEventListener('pointercancel', clearDrag);
 window.addEventListener('pointerup', (e) => {
   if (draggingIndex === null) return;
   const piece = State.tray[draggingIndex];
-  const { row, col } = getGridPos(e.clientX, e.clientY);
+  const { row, col } = getGridPos(e.clientX, e.clientY, piece);
 
   if (Engine.canPlace(piece, row, col)) {
     const placed = Engine.placePiece(piece, row, col);
