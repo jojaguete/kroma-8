@@ -21,7 +21,8 @@
 
 html, body {
   width: 100%;
-  height: 100%;
+  min-height: 100dvh;
+  background-color: #0f122b;
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -41,9 +42,9 @@ body {
   max-width: 430px;
   height: 100dvh;
   padding-top: max(14px, env(safe-area-inset-top));
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
-  padding-left: max(12px, env(safe-area-inset-left));
-  padding-right: max(12px, env(safe-area-inset-right));
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  padding-left: 12px;
+  padding-right: 12px;
   display: flex;
   flex-direction: column;
   position: relative;
