@@ -1,13 +1,10 @@
-# Kroma 8 (PWA + Modular HTML5/JS)
+# Kroma 8 (v3 — Fluid Mobile + Fullscreen)
 
-Puzle 8×8 de cristal y neón preparado para **GitHub Pages (coste 0 €)**.
+Puzle 8×8 de cristal y neón optimizado para **iPhone, Android y PC** en **GitHub Pages (coste 0 €)**.
 
-## Novedades frente a un clon clásico
-- **Celdas de Escarcha (❄️):** cada zona coloca casillas heladas en el tablero que se rompen al completar una línea o usar una Bomba 3×3.
-- **Bloques Núcleo (Dorado ×2):** algunas piezas aparecen cargadas en dorado; si cierran una línea duplican los puntos y el progreso de zona.
-- **Fiebre Lumínica (Sobrecarga):** los combos cargan la barra de fiebre; al llegar al 100%, la siguiente línea dispara una onda expansiva en cruz extra.
-- **Galería de Reliquias:** cada zona tiene su propia silueta en el canvas superior (*Farol*, *Loto*, *Estrella*, *Eclipse* y *Prisma*) que se colecciona en el Dashboard.
-
-## Cómo probarlo
-- **En local:** abre la carpeta con VS Code → clic derecho en `index.html` → *Open with Live Server* (o `python -m http.server 8000`).
-- **En GitHub Pages:** sube el contenido de `kroma-8/` en la raíz de un repositorio y activa **Settings → Pages** (`main` / `/root`).
+## Mejoras de la v3
+- **Safe Area iOS/Android:** respeta el notch, la barra superior y los gestos inferiores (`env(safe-area-inset-*)`).
+- **Pantalla completa en Android:** botón `⛶` en la cabecera que activa la Fullscreen API en navegadores compatibles (además del modo PWA standalone).
+- **Rendimiento fluido 60 fps:** eliminado el `shadowBlur` continuo por celda en Canvas y añadidos bloques estilo cristal con brillo plano.
+- **Arrastre arreglado:** `touch-action: none` en `.tray` y `.tray-slot`, cierre limpio en `pointercancel` y **pieza flotante** elevada sobre el dedo al arrastrar.
+- **Icono de acceso directo:** `assets/icon.svg` enlazado como `apple-touch-icon`, `favicon` y cabecera del Dashboard.

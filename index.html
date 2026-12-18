@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1024" />
+  <meta name="theme-color" content="#10132e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kroma 8" />
   <meta name="description" content="Kroma 8 - Puzle 8x8 de cristal y neón con celdas de escarcha, bloques núcleo, fiebre lumínica y reliquias de luz." />
   <title>Kroma 8</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -16,7 +20,7 @@
     <section id="view-dashboard" class="view active">
       <header class="dash-header">
         <div class="brand">
-          <div class="brand-logo">K8</div>
+          <img src="assets/icon.svg" alt="Kroma 8" class="brand-logo-img" />
           <div>
             <h1>Kroma 8</h1>
             <p class="subtitle">Enciende cada reliquia</p>
@@ -24,17 +28,18 @@
         </div>
         <div class="hud-actions">
           <div class="coins-pill">✦ <span id="dash-coins">100</span></div>
+          <button id="dash-fullscreen-btn" class="icon-btn hidden" aria-label="Pantalla completa">⛶</button>
           <button id="dash-mute-btn" class="icon-btn" aria-label="Sonido">🔊</button>
         </div>
       </header>
 
       <div class="dash-hero card-glass">
-        <div class="hero-meta">
+        <div class="hero-top">
           <span class="zone-tag" id="dash-zone-tag">ZONA 1</span>
-          <h2 id="dash-zone-name">Farol de Aurora</h2>
-          <p class="muted" id="dash-record-label">Récord personal: 0 pts</p>
+          <span class="record-pill" id="dash-record-label">🏆 0 pts</span>
         </div>
-        <button id="btn-play" class="primary-btn big-btn">▶ Jugar</button>
+        <h2 id="dash-zone-name">Farol de Aurora</h2>
+        <button id="btn-play" class="primary-btn big-btn glow-btn">▶ Jugar</button>
       </div>
 
       <div class="dash-card card-glass">
@@ -48,24 +53,24 @@
       <div class="dash-card card-glass">
         <div class="card-head">
           <h3>Desafío Semanal</h3>
-          <span class="badge-pill" id="event-status">0 / 10 zonas</span>
+          <span class="badge-pill" id="event-status">0 / 10</span>
         </div>
-        <p class="muted small">Completa 10 zonas esta semana para abrir el cofre local de <strong>+500 ✦ monedas</strong>.</p>
         <div class="progress-track">
           <div id="event-progress-fill" class="progress-fill"></div>
         </div>
+        <p class="muted small">Completa 10 zonas para ganar <strong>+500 ✦</strong></p>
         <button id="btn-claim-event" class="secondary-btn hidden">Reclamar +500 ✦</button>
       </div>
 
       <div class="dash-grid">
         <button id="btn-open-zones" class="nav-card card-glass">
           <span class="nav-icon">🗺️</span>
-          <strong>Mapa de Zonas</strong>
-          <span class="muted small" id="dash-unlocked-count">1 desbloqueada</span>
+          <strong>Zonas</strong>
+          <span class="muted small" id="dash-unlocked-count">1 abierta</span>
         </button>
         <button id="btn-open-shop" class="nav-card card-glass">
           <span class="nav-icon">🛍️</span>
-          <strong>Mini-Tienda</strong>
+          <strong>Tienda</strong>
           <span class="muted small" id="dash-ads-left">5 anuncios hoy</span>
         </button>
       </div>
@@ -93,7 +98,7 @@
         <div class="shop-item card-glass">
           <div>
             <strong>🔄 Cambiar piezas</strong>
-            <p class="muted small">Sustituye las 3 piezas actuales · Tienes: <span id="shop-rerolls">1</span></p>
+            <p class="muted small">Tienes: <span id="shop-rerolls">1</span></p>
           </div>
           <button id="buy-reroll" class="primary-btn small-btn">40 ✦</button>
         </div>
@@ -101,7 +106,7 @@
         <div class="shop-item card-glass">
           <div>
             <strong>💣 Bomba 3×3</strong>
-            <p class="muted small">Explota un área de 3×3 casillas · Tienes: <span id="shop-bombs">1</span></p>
+            <p class="muted small">Tienes: <span id="shop-bombs">1</span></p>
           </div>
           <button id="buy-bomb" class="primary-btn small-btn">60 ✦</button>
         </div>
@@ -109,7 +114,7 @@
         <div class="shop-item card-glass highlight-card">
           <div>
             <strong>🎬 Monedas gratis</strong>
-            <p class="muted small">Anuncio simulado (+30 ✦) · Restantes hoy: <span id="shop-ads-left">5/5</span></p>
+            <p class="muted small">+30 ✦ · Hoy: <span id="shop-ads-left">5/5</span></p>
           </div>
           <button id="btn-shop-ad" class="secondary-btn small-btn">Ver anuncio</button>
         </div>
@@ -133,29 +138,30 @@
         </div>
         <div class="hud-actions">
           <div class="coins-pill">✦ <span id="coins">100</span></div>
+          <button id="game-fullscreen-btn" class="icon-btn hidden" aria-label="Pantalla completa">⛶</button>
           <button id="mute-btn" class="icon-btn" aria-label="Sonido">🔊</button>
         </div>
       </header>
 
-      <section class="zone-panel">
-        <canvas id="scene-canvas"></canvas>
-        <div class="zone-meta">
-          <div>
-            <div id="zone-number" class="zone-tag">ZONA 1</div>
+      <section class="zone-panel card-glass compact-panel">
+        <div class="zone-top-row">
+          <canvas id="scene-canvas"></canvas>
+          <div class="zone-info-col">
+            <div class="zone-meta-line">
+              <span id="zone-number" class="zone-tag">ZONA 1</span>
+              <span id="zone-frost" class="frost-tag">❄️ 0</span>
+            </div>
             <div id="zone-name" class="zone-title">Farol de Aurora</div>
-          </div>
-          <div class="zone-stats">
-            <div id="zone-lines">Líneas: 0/6</div>
-            <div id="zone-frost" class="frost-tag">❄️ Escarcha: 0</div>
-          </div>
-        </div>
-        <div class="progress-track">
-          <div id="progress-fill" class="progress-fill"></div>
-        </div>
-        <div class="fever-row">
-          <span id="fever-label" class="fever-label">⚡ Fiebre 0%</span>
-          <div class="fever-track">
-            <div id="fever-fill" class="fever-fill"></div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div class="fever-row">
+              <span id="zone-lines" class="muted tiny">0/6</span>
+              <div class="fever-track">
+                <div id="fever-fill" class="fever-fill"></div>
+              </div>
+              <span id="fever-label" class="fever-label">⚡ 0%</span>
+            </div>
           </div>
         </div>
       </section>
@@ -214,6 +220,9 @@
       <button id="btn-restart" class="secondary-btn" style="opacity: 0.85;">Nueva partida</button>
     </div>
   </div>
+
+  <!-- Pieza flotante al arrastrar (evita que el dedo tape la pieza) -->
+  <canvas id="drag-ghost" class="drag-ghost hidden"></canvas>
 
   <script type="module" src="js/main.js"></script>
 </body>

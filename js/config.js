@@ -21,12 +21,12 @@ export const MECHANICS = {
 };
 
 export const COLORS = [
-  '#67e8f9',
-  '#c084fc',
   '#5eead4',
-  '#818cf8',
+  '#a78bfa',
+  '#38bdf8',
   '#f472b6',
-  '#93c5fd',
+  '#818cf8',
+  '#34d399',
 ];
 
 export const SHAPES = [

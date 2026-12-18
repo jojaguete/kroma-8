@@ -18,18 +18,43 @@ const boardCanvas = document.getElementById('board-canvas');
 const sceneCanvas = document.getElementById('scene-canvas');
 const trayEl = document.getElementById('tray');
 const toastEl = document.getElementById('fx-toast');
+const dragGhost = document.getElementById('drag-ghost');
 
 State.init();
 Engine.refillTray();
 const renderer = new Renderer(boardCanvas, sceneCanvas);
 
 let draggingIndex = null;
+let dragSlotEl = null;
 
 function showToast(text) {
   toastEl.textContent = text;
   toastEl.classList.remove('hidden');
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => toastEl.classList.add('hidden'), 1400);
+}
+
+function setupFullscreenButtons() {
+  const canFS = Boolean(document.documentElement.requestFullscreen && document.fullscreenEnabled);
+  const btns = [
+    document.getElementById('dash-fullscreen-btn'),
+    document.getElementById('game-fullscreen-btn'),
+  ];
+  btns.forEach((btn) => {
+    if (!btn) return;
+    if (!canFS) {
+      btn.classList.add('hidden');
+      return;
+    }
+    btn.classList.remove('hidden');
+    btn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  });
 }
 
 function showView(name) {
@@ -59,8 +84,8 @@ function updateAllUI() {
 
   document.getElementById('dash-zone-tag').textContent = `ZONA ${State.unlockedZones}`;
   document.getElementById('dash-zone-name').textContent = phase.name;
-  document.getElementById('dash-record-label').textContent = `Récord personal: ${State.best} pts`;
-  document.getElementById('dash-unlocked-count').textContent = `${State.unlockedZones} desbloqueada${State.unlockedZones > 1 ? 's' : ''}`;
+  document.getElementById('dash-record-label').textContent = `🏆 ${State.best} pts`;
+  document.getElementById('dash-unlocked-count').textContent = `${State.unlockedZones} abierta${State.unlockedZones > 1 ? 's' : ''}`;
   document.getElementById('dash-ads-left').textContent = `${adsLeft} anuncios hoy`;
 
   document.getElementById('relics-count').textContent = `${State.completedRelics.length} / ${PHASES.length}`;
@@ -82,7 +107,7 @@ function updateAllUI() {
   document.getElementById('buy-bomb').disabled = State.coins < ECONOMY.SHOP_BOMB_COST;
 
   const evPct = Math.min(100, Math.round((State.weeklyZonesCompleted / ECONOMY.WEEKLY_EVENT_GOAL) * 100));
-  document.getElementById('event-status').textContent = `${State.weeklyZonesCompleted} / ${ECONOMY.WEEKLY_EVENT_GOAL} zonas`;
+  document.getElementById('event-status').textContent = `${State.weeklyZonesCompleted} / ${ECONOMY.WEEKLY_EVENT_GOAL}`;
   document.getElementById('event-progress-fill').style.width = `${evPct}%`;
   const claimBtn = document.getElementById('btn-claim-event');
   claimBtn.classList.toggle('hidden', !(State.weeklyZonesCompleted >= ECONOMY.WEEKLY_EVENT_GOAL && !State.weeklyEventClaimed));
@@ -133,12 +158,12 @@ function updateGameUI() {
   document.getElementById('coins').textContent = State.coins;
   document.getElementById('zone-number').textContent = `ZONA ${State.zoneIndex + 1}`;
   document.getElementById('zone-name').textContent = phase.name;
-  document.getElementById('zone-lines').textContent = `Líneas: ${State.zoneLines}/${phase.linesGoal}`;
-  document.getElementById('zone-frost').textContent = `❄️ Escarcha: ${State.getFrostRemaining()}`;
+  document.getElementById('zone-lines').textContent = `${State.zoneLines}/${phase.linesGoal}`;
+  document.getElementById('zone-frost').textContent = `❄️ ${State.getFrostRemaining()}`;
   document.getElementById('progress-fill').style.width = `${progress * 100}%`;
 
   const feverPct = Math.min(100, Math.round(State.fever));
-  document.getElementById('fever-label').textContent = State.feverReady ? '⚡ ¡LISTA!' : `⚡ Fiebre ${feverPct}%`;
+  document.getElementById('fever-label').textContent = State.feverReady ? '⚡ LISTA' : `⚡ ${feverPct}%`;
   document.getElementById('fever-fill').style.width = `${feverPct}%`;
   boardCanvas.parentElement.classList.toggle('fever-active', State.feverReady);
 
@@ -153,6 +178,24 @@ function updateGameUI() {
   AudioEngine.setTension(State.getOccupancyRatio() >= 0.72 || !Engine.hasAnyValidMove());
   renderer.drawScene(progress, phase.color, phase.relic);
   renderTray();
+}
+
+function drawGhostPiece(piece) {
+  const cell = Math.max(20, Math.floor(renderer.cellSize * 0.78));
+  dragGhost.width = piece.shape[0].length * cell + 4;
+  dragGhost.height = piece.shape.length * cell + 4;
+  const gctx = dragGhost.getContext('2d');
+  gctx.clearRect(0, 0, dragGhost.width, dragGhost.height);
+  const colColor = piece.isCore ? '#fbbf24' : piece.color;
+  piece.shape.forEach((line, r) => {
+    line.forEach((v, c) => {
+      if (!v) return;
+      gctx.fillStyle = colColor;
+      gctx.beginPath();
+      gctx.roundRect(c * cell + 2, r * cell + 2, cell - 3, cell - 3, 6);
+      gctx.fill();
+    });
+  });
 }
 
 function renderTray() {
@@ -174,27 +217,42 @@ function renderTray() {
         line.forEach((v, c) => {
           if (!v) return;
           mctx.fillStyle = colColor;
-          mctx.shadowColor = colColor;
-          mctx.shadowBlur = 6;
           mctx.beginPath();
           mctx.roundRect(c * cell + 2, r * cell + 2, cell - 2, cell - 2, 3);
           mctx.fill();
         });
       });
       slot.appendChild(mini);
-      slot.addEventListener('pointerdown', () => {
+
+      slot.addEventListener('pointerdown', (e) => {
         if (State.bombMode) return;
+        e.preventDefault();
         draggingIndex = idx;
+        dragSlotEl = slot;
+        slot.classList.add('dragging');
+        drawGhostPiece(piece);
+        dragGhost.style.left = `${e.clientX}px`;
+        dragGhost.style.top = `${e.clientY}px`;
+        dragGhost.classList.remove('hidden');
       });
     }
     trayEl.appendChild(slot);
   });
 }
 
+function clearDrag() {
+  if (dragSlotEl) dragSlotEl.classList.remove('dragging');
+  dragSlotEl = null;
+  draggingIndex = null;
+  renderer.hover = null;
+  dragGhost.classList.add('hidden');
+}
+
 function getGridPos(clientX, clientY) {
   const rect = boardCanvas.getBoundingClientRect();
+  const offsetY = -36; // ligera elevación para que el dedo no tape el bloque
   const col = Math.floor((clientX - rect.left) / (rect.width / GRID_SIZE));
-  const row = Math.floor((clientY - rect.top) / (rect.height / GRID_SIZE));
+  const row = Math.floor((clientY + offsetY - rect.top) / (rect.height / GRID_SIZE));
   return { row, col };
 }
 
@@ -235,13 +293,17 @@ function applyRevive() {
   updateGameUI();
 }
 
-/* EVENTOS DE TABLERO */
+/* EVENTOS DE ARRASTRE SEGUROS (iOS + Android + PC) */
 window.addEventListener('pointermove', (e) => {
   if (draggingIndex === null) return;
+  dragGhost.style.left = `${e.clientX}px`;
+  dragGhost.style.top = `${e.clientY}px`;
   const piece = State.tray[draggingIndex];
   const { row, col } = getGridPos(e.clientX, e.clientY);
   renderer.hover = { piece, row, col, valid: Engine.canPlace(piece, row, col) };
-});
+}, { passive: true });
+
+window.addEventListener('pointercancel', clearDrag);
 
 window.addEventListener('pointerup', (e) => {
   if (draggingIndex === null) return;
@@ -305,16 +367,17 @@ window.addEventListener('pointerup', (e) => {
     State.save();
     updateAllUI();
     updateGameUI();
-    setTimeout(evaluateBoardState, 180);
+    setTimeout(evaluateBoardState, 160);
   }
 
-  draggingIndex = null;
-  renderer.hover = null;
+  clearDrag();
 });
 
 boardCanvas.addEventListener('pointerdown', (e) => {
   if (!State.bombMode) return;
-  const { row, col } = getGridPos(e.clientX, e.clientY);
+  const rect = boardCanvas.getBoundingClientRect();
+  const col = Math.floor((e.clientX - rect.left) / (rect.width / GRID_SIZE));
+  const row = Math.floor((e.clientY - rect.top) / (rect.height / GRID_SIZE));
   const cleared = Engine.detonateBomb(row, col);
   cleared.forEach((p) => renderer.spawnParticles(p.r, p.c, p.color));
   State.bombs--;
@@ -449,5 +512,6 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
+setupFullscreenButtons();
 updateAllUI();
 loop();

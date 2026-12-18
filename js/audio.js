@@ -33,22 +33,22 @@ export const AudioEngine = {
       if (!getMuted()) {
         const notes = tensionMode ? TENSION_NOTES : RELAX_NOTES;
         const freq = notes[step % notes.length];
-        this.playTone(freq, tensionMode ? 0.18 : 0.42, tensionMode ? 'triangle' : 'sine', false, tensionMode ? 0.045 : 0.03);
+        this.playTone(freq, tensionMode ? 0.18 : 0.42, tensionMode ? 'triangle' : 'sine', false, tensionMode ? 0.04 : 0.025);
         step++;
       }
-      musicTimer = setTimeout(tick, tensionMode ? 320 : 620);
+      musicTimer = setTimeout(tick, tensionMode ? 320 : 640);
     };
     tick();
   },
 
   setTension(isTense) { tensionMode = Boolean(isTense); },
-  place(muted) { this.playTone(320, 0.06, 'triangle', muted, 0.12); },
-  clear(combo, muted) { this.playTone(420 + combo * 90, 0.22, 'sine', muted, 0.14); },
+  place(muted) { this.playTone(320, 0.06, 'triangle', muted, 0.11); },
+  clear(combo, muted) { this.playTone(420 + combo * 90, 0.22, 'sine', muted, 0.13); },
   fever(muted) {
-    [523, 659, 880].forEach((f, i) => setTimeout(() => this.playTone(f, 0.2, 'sawtooth', muted, 0.07), i * 60));
+    [523, 659, 880].forEach((f, i) => setTimeout(() => this.playTone(f, 0.18, 'triangle', muted, 0.08), i * 60));
   },
   zoneUp(muted) {
-    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 0.18, 'triangle', muted, 0.11), i * 75));
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 0.16, 'triangle', muted, 0.1), i * 75));
   },
-  bomb(muted) { this.playTone(135, 0.3, 'sawtooth', muted, 0.14); },
+  bomb(muted) { this.playTone(135, 0.28, 'sawtooth', muted, 0.12); },
 };
