@@ -1,0 +1,18 @@
+{
+  "name": "Kroma 8",
+  "short_name": "Kroma 8",
+  "description": "Puzle 8x8 de cristal y neón con celdas de escarcha, bloques núcleo y fiebre lumínica.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1024",
+  "theme_color": "#0f1024",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
