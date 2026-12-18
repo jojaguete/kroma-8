@@ -374,8 +374,8 @@ body {
   position: fixed;
   pointer-events: none;
   z-index: 50;
-  transform: translate(-50%, -120%);
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
 }
 
 .boosters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
